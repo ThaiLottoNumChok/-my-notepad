@@ -285,7 +285,7 @@ note.content.toLowerCase().includes(keyword)
 filteredNotes.forEach(note => {
 const div = document.createElement('div');
 div.className = `note-item ${note.id === activeNoteId ? 'active' : ''}`;
-window.location.hash = `#note-${note.id}`;
+div.onclick = () => { window.location.hash = `#note-${note.id}`; };
 const previewText = note.content ? note.content : 'ไม่มีข้อความเพิ่มเติม...';
 div.innerHTML = `<div class="note-item-title">${note.title || 'ไม่มีชื่อ'}</div>
 <div class="note-item-meta">${note.updatedAt}</div>
