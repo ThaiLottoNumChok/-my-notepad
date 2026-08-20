@@ -222,7 +222,7 @@
         notes = notes.filter(note => note.id !== id);
         saveNotes();
         if (notes.length > 0) {
-            window.location.hash = `#note-${notes.id}`;
+            window.location.hash = `#note-${notes[0].id}`;
         } else {
             window.location.hash = '';
             activeNoteId = null;
@@ -252,7 +252,7 @@ downloadAnchor.click();
 downloadAnchor.remove();
 }
 function importNotes(e) {
-const file = e.target.files;
+const file = e.target.files[0];
 if (!file) return;
 const reader = new FileReader();
 reader.onload = function(event) {
@@ -316,7 +316,7 @@ document.getElementById('deleteBtn').addEventListener('click', () => {
 if (confirm('คุณต้องการลบโน้ตนี้ใช่หรือไม่?')) { deleteNote(currentNote.id); }
 });
 } else {
-mainContent.innerHTML = <div class="no-note-placeholder"> <span>📝 ยินดีต้อนรับสู่สมุดโน้ต</span> <span style="font-size:14px; color:#ccc;">กดปุ่มสีส้ม + เพื่อสร้างโน้ตใบแรกของคุณ</span> </div>;
+mainContent.innerHTML = `<div class="no-note-placeholder"> <span>📝 ยินดีต้อนรับสู่สมุดโน้ต</span> <span style="font-size:14px; color:#ccc;">กดปุ่มสีส้ม + เพื่อสร้างโน้ตใบแรกของคุณ</span> </div>`;
 }
 }
 window.addEventListener('hashchange', render);
