@@ -1,0 +1,330 @@
+
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>สมุดโน้ตส่วนตัว Secure Pro</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background-color: #f8f9fa;
+            display: flex;
+            height: 100vh;
+            overflow: hidden;
+        }
+        /* หน้าจอหน้าต่างล็อกอิน */
+        .login-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background-color: #ffffff;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            flex-direction: column;
+            gap: 15px;
+        }
+        .login-box {
+            text-align: center;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+            border-radius: 12px;
+            background: #fff;
+            border: 1px solid #eee;
+            width: 90%;
+            max-width: 360px;
+        }
+        .login-box h2 { margin-bottom: 15px; color: #333; font-size: 20px; }
+        .pin-input {
+            width: 100%;
+            padding: 12px;
+            font-size: 16px;
+            text-align: center;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            outline: none;
+            margin-bottom: 15px;
+            letter-spacing: 2px;
+        }
+        .pin-input:focus { border-color: #ffa500; }
+        .btn-login {
+            width: 100%;
+            padding: 12px;
+            background-color: #ffa500;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .btn-login:hover { background-color: #e69500; }
+        .error-msg { color: red; font-size: 14px; display: none; margin-top: 10px; }
+
+        /* แถบซ้าย: รายการโน้ต */
+        .sidebar {
+            width: 320px;
+            background-color: #ffffff;
+            border-right: 1px solid #e0e0e0;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+        .sidebar-header { padding: 20px; border-bottom: 1px solid #f0f0f0; }
+        .sidebar-header h1 { font-size: 22px; color: #333; margin-bottom: 12px; }
+        .search-box {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+            outline: none;
+            background-color: #f5f5f5;
+            margin-bottom: 10px;
+        }
+        .search-box:focus { border-color: #ffa500; background-color: #fff; }
+        .backup-zone { display: flex; gap: 8px; }
+        .btn-backup {
+            flex: 1; padding: 8px; font-size: 12px; border: 1px solid #ddd;
+            border-radius: 6px; background-color: #fff; cursor: pointer;
+            font-weight: bold; color: #555; display: flex; align-items: center; justify-content: center; gap: 4px;
+        }
+        .btn-backup:hover { background-color: #f5f5f5; border-color: #bbb; }
+        .note-list { flex: 1; overflow-y: auto; }
+        .note-item { padding: 15px 20px; border-bottom: 1px solid #f9f9f9; cursor: pointer; transition: background 0.2s; }
+        .note-item:hover { background-color: #f5f5f5; }
+        .note-item.active { background-color: #fff5e6; border-left: 4px solid #ffa500; }
+        .note-item-title { font-weight: bold; font-size: 16px; color: #333; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .note-item-meta { font-size: 12px; color: #999; margin-bottom: 5px; }
+        .note-item-preview { font-size: 13px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        
+        /* ปุ่มบวกสีส้ม */
+        .btn-add-note {
+            position: absolute; bottom: 20px; right: 20px; width: 55px; height: 55px;
+            background-color: #ffa500; color: white; border: none; border-radius: 50%;
+            font-size: 28px; cursor: pointer; box-shadow: 0 4px 10px rgba(255, 165, 0, 0.4);
+            display: flex; align-items: center; justify-content: center; transition: transform 0.2s, background 0.2s; z-index: 10;
+        }
+        .btn-add-note:hover { background-color: #e69500; transform: scale(1.05); }
+        
+        /* แถบขวา: พื้นที่เขียนโน้ต */
+        .main-content { flex: 1; display: flex; flex-direction: column; background-color: #ffffff; padding: 30px; }
+        .editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+        .note-title-input { width: 70%; font-size: 24px; font-weight: bold; border: none; outline: none; color: #333; }
+        .btn-delete { background: none; border: none; color: #ff4d4d; font-size: 14px; cursor: pointer; font-weight: bold; }
+        .btn-delete:hover { text-decoration: underline; }
+        .note-textarea { flex: 1; width: 100%; border: none; outline: none; font-size: 16px; line-height: 1.6; color: #444; resize: none; }
+        .no-note-placeholder { flex: 1; display: flex; justify-content: center; align-items: center; color: #aaa; font-size: 18px; flex-direction: column; gap: 10px; }
+        #fileInput { display: none; }
+    </style>
+</head>
+<body>
+
+    <!-- ด่านล็อกรหัสผ่าน หน้าเว็บจะโดนบังไว้จนกว่ารหัสจะถูก -->
+    <div id="loginOverlay" class="login-overlay">
+        <div class="login-box">
+            <h2>🔒 กรุณากรอกรหัสผ่าน</h2>
+            <input type="password" id="pinInput" class="pin-input" placeholder="กรอกรหัสผ่านที่นี่" maxlength="15">
+            <button id="loginBtn" class="btn-login">เข้าสู่ระบบ</button>
+            <div id="errorMsg" class="error-msg">รหัสผ่านไม่ถูกต้อง ลองใหม่อีกครั้ง!</div>
+        </div>
+    </div>
+
+    <!-- แถบซ้าย -->
+    <div class="sidebar">
+        <div class="sidebar-header">
+            <h1>โน้ต</h1>
+            <input type="text" id="search" class="search-box" placeholder="ค้นหาโน้ต...">
+            <div class="backup-zone">
+                <button class="btn-backup" id="exportBtn">📥 สำรองข้อมูล</button>
+                <button class="btn-backup" id="importBtn">📤 ดึงข้อมูลกลับ</button>
+                <input type="file" id="fileInput" accept=".json">
+            </div>
+        </div>
+        <div id="noteList" class="note-list"></div>
+        <button id="addNoteBtn" class="btn-add-note">+</button>
+    </div>
+
+    <!-- แถบขวา -->
+    <div id="mainContent" class="main-content"></div>
+
+<script>
+    // 🔑 เปลี่ยนรหัสผ่านเป็นค่าที่คุณต้องการเรียบร้อยแล้ว
+    const PASSWORD_PROTECT = "44104545"; 
+
+    // เช็คว่าเคยล็อกอินผ่านไปหรือยังในเซสชันนี้
+    if (sessionStorage.getItem('isLoggedIn') === 'true') {
+        document.getElementById('loginOverlay').style.display = 'none';
+    }
+
+    // ฟังก์ชันตรวจสอบรหัสผ่าน
+    document.getElementById('loginBtn').addEventListener('click', checkPassword);
+    document.getElementById('pinInput').addEventListener('keypress', (e) => {
+        if (e.key === 'Enter') checkPassword();
+    });
+
+    function checkPassword() {
+        const input = document.getElementById('pinInput').value;
+        const errorMsg = document.getElementById('errorMsg');
+        if (input === PASSWORD_PROTECT) {
+            sessionStorage.setItem('isLoggedIn', 'true');
+            document.getElementById('loginOverlay').style.display = 'none';
+            render(); // วาดหน้าจอหลัก
+        } else {
+            errorMsg.style.display = 'block';
+            document.getElementById('pinInput').value = '';
+        }
+    }
+
+    // --- ส่วนของระบบโน้ตเดิม ---
+    let notes = JSON.parse(localStorage.getItem('my_advanced_notes')) || [];
+    let activeNoteId = null;
+
+    const noteList = document.getElementById('noteList');
+    const mainContent = document.getElementById('mainContent');
+    const addNoteBtn = document.getElementById('addNoteBtn');
+    const searchInput = document.getElementById('search');
+    const exportBtn = document.getElementById('exportBtn');
+    const importBtn = document.getElementById('importBtn');
+    const fileInput = document.getElementById('fileInput');
+
+    function getNoteIdFromHash() {
+        const hash = window.location.hash;
+        if (hash && hash.startsWith('#note-')) {
+            return hash.replace('#note-', '');
+        }
+        return null;
+    }
+
+    function createNewNote() {
+        const newNote = {
+            id: Date.now().toString(),
+            title: 'โน้ตใหม่',
+            content: '',
+            updatedAt: new Date().toLocaleDateString('th-TH')
+        };
+        notes.unshift(newNote);
+        saveNotes();
+        window.location.hash = `#note-${newNote.id}`;
+    }
+
+    function saveNotes() {
+        localStorage.setItem('my_advanced_notes', JSON.stringify(notes));
+    }
+
+    function deleteNote(id) {
+        notes = notes.filter(note => note.id !== id);
+        saveNotes();
+        if (notes.length > 0) {
+            window.location.hash = `#note-${notes.id}`;
+        } else {
+            window.location.hash = '';
+            activeNoteId = null;
+            render();
+        }
+    }
+
+    function updateNote(id, field, value) {
+        const note = notes.find(n => n.id === id);
+        if (note) {
+            note[field] = value;
+            note.updatedAt = new Date().toLocaleDateString('th-TH');
+            saveNotes();
+            renderListOnly();
+        }
+    }
+
+    function exportNotes() {
+        if (notes.length === 0) { alert('ไม่มีข้อมูลโน้ตให้สำรองครับ'); return; }
+        const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(notes, null, 2));
+        const downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+
+downloadAnchor.setAttribute("download", "my_notes_backup.json");
+document.body.appendChild(downloadAnchor);
+downloadAnchor.click();
+downloadAnchor.remove();
+}
+function importNotes(e) {
+const file = e.target.files;
+if (!file) return;
+const reader = new FileReader();
+reader.onload = function(event) {
+try {
+const importedData = JSON.parse(event.target.result);
+if (Array.isArray(importedData)) {
+if (confirm('การดึงข้อมูลนี้จะแทนที่โน้ตปัจจุบันทั้งหมด คุณแน่ใจใช่หรือไม่?')) {
+notes = importedData;
+saveNotes();
+if (notes.length > 0) {
+    window.location.hash = `#note-${notes[0].id}`;
+} else {
+
+}
+alert('ดึงข้อมูลกลับคืนสำเร็จแล้วครับ!');
+}
+} else { alert('รูปแบบไฟล์ไม่ถูกต้อง'); }
+} catch (err) { alert('เกิดข้อผิดพลาดในการอ่านไฟล์'); }
+};
+reader.readAsText(file);
+}
+function renderListOnly() {
+if (sessionStorage.getItem('isLoggedIn') !== 'true') return;
+const keyword = searchInput.value.toLowerCase();
+noteList.innerHTML = '';
+const filteredNotes = notes.filter(note =>
+note.title.toLowerCase().includes(keyword) ||
+note.content.toLowerCase().includes(keyword)
+);
+filteredNotes.forEach(note => {
+const div = document.createElement('div');
+div.className = `note-item ${note.id === activeNoteId ? 'active' : ''}`;
+window.location.hash = `#note-${note.id}`;
+const previewText = note.content ? note.content : 'ไม่มีข้อความเพิ่มเติม...';
+div.innerHTML = `<div class="note-item-title">${note.title || 'ไม่มีชื่อ'}</div>
+<div class="note-item-meta">${note.updatedAt}</div>
+<div class="note-item-preview">${previewText}</div>`;
+noteList.appendChild(div);
+});
+}
+function render() {
+if (sessionStorage.getItem('isLoggedIn') !== 'true') return;
+activeNoteId = getNoteIdFromHash();
+if (!activeNoteId && notes.length > 0) {
+window.location.hash = `#note-${notes[0].id}`;
+;
+return;
+}
+renderListOnly();
+const currentNote = notes.find(n => n.id === activeNoteId);
+if (currentNote) {
+mainContent.innerHTML = `<div class="editor-header">
+    <input type="text" class="note-title-input" id="noteTitle" value="${currentNote.title}" placeholder="ชื่อหัวข้อ">
+    <button class="btn-delete" id="deleteBtn">ลบโน้ต</button>
+</div>
+<textarea class="note-textarea" id="noteContent" placeholder="เริ่มพิมพ์บันทึกของคุณที่นี่...">${currentNote.content}</textarea>`;
+
+document.getElementById('noteTitle').addEventListener('input', (e) => { updateNote(currentNote.id, 'title', e.target.value); });
+document.getElementById('noteContent').addEventListener('input', (e) => { updateNote(currentNote.id, 'content', e.target.value); });
+document.getElementById('deleteBtn').addEventListener('click', () => {
+if (confirm('คุณต้องการลบโน้ตนี้ใช่หรือไม่?')) { deleteNote(currentNote.id); }
+});
+} else {
+mainContent.innerHTML = <div class="no-note-placeholder"> <span>📝 ยินดีต้อนรับสู่สมุดโน้ต</span> <span style="font-size:14px; color:#ccc;">กดปุ่มสีส้ม + เพื่อสร้างโน้ตใบแรกของคุณ</span> </div>;
+}
+}
+window.addEventListener('hashchange', render);
+addNoteBtn.addEventListener('click', createNewNote);
+searchInput.addEventListener('input', renderListOnly);
+exportBtn.addEventListener('click', exportNotes);
+importBtn.addEventListener('click', () => fileInput.click());
+fileInput.addEventListener('change', importNotes);
+if (sessionStorage.getItem('isLoggedIn') === 'true') {
+render();
+}
