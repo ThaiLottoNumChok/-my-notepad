@@ -132,6 +132,42 @@ body {
 }
 .btn-add-note:hover { background-color: #e69500; transform: scale(1.05); }
 
+/* กล่อง AI Magic Box */
+.magic-box {
+  padding: 15px 20px;
+  border-top: 1px solid #f0f0f0;
+  border-bottom: 1px solid #f0f0f0;
+  background-color: #fffdf7;
+}
+.magic-box-label { font-size: 13px; font-weight: bold; color: #b46b00; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
+.magic-box-textarea {
+  width: 100%;
+  min-height: 90px;
+  padding: 10px;
+  border: 1px solid #ffd9a0;
+  border-radius: 8px;
+  font-size: 13px;
+  outline: none;
+  resize: vertical;
+  background-color: #fff;
+  margin-bottom: 8px;
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+.magic-box-textarea:focus { border-color: #ffa500; }
+.magic-box-hint { font-size: 11px; color: #aaa; margin-bottom: 8px; line-height: 1.4; }
+.btn-magic {
+  width: 100%;
+  padding: 10px;
+  background-color: #ffa500;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: bold;
+  cursor: pointer;
+}
+.btn-magic:hover { background-color: #e69500; }
+
 /* แถบขวา: พื้นที่เขียนโน้ต */
 .main-content { flex: 1; display: flex; flex-direction: column; background-color: #ffffff; padding: 30px; }
 .editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
@@ -185,6 +221,15 @@ body {
       <button class="btn-backup" id="importBtn">📤 ดึงข้อมูลกลับ</button>
       <input type="file" id="fileInput" accept=".json">
     </div>
+  </div>
+  <div class="magic-box">
+    <div class="magic-box-label">✨ AI Magic Box</div>
+    <textarea id="magicInput" class="magic-box-textarea" placeholder="วางข้อความจาก AI ที่นี่ เช่น
+[Category: Dev-Source]
+[Title: หัวข้อโน้ต]
+[Content: เนื้อหาบันทึก]"></textarea>
+    <div class="magic-box-hint">รองรับแท็ก [Category: ...], [Title: ...], [Content: ...]</div>
+    <button id="magicProcessBtn" class="btn-magic">🪄 ประมวลผลข้อมูล AI</button>
   </div>
   <div id="noteList" class="note-list"></div>
   <button id="addNoteBtn" class="btn-add-note">+</button>
@@ -277,6 +322,58 @@ function saveNotes() {
   localStorage.setItem('my_advanced_notes', JSON.stringify(notes));
 }
 
+// แปลงชื่อหมวดหมู่แบบข้อความอิสระ (เช่น "Dev-Source" หรือ "💻 Dev-Source") ให้เป็น key ที่ระบบรู้จัก
+function resolveCategoryKey(rawName) {
+  if (!rawName) return DEFAULT_CATEGORY;
+  const normalized = rawName.toLowerCase().replace(/[^a-z0-9ก-๙]/g, '');
+  for (const key in CATEGORIES) {
+    const keyNormalized = key.toLowerCase().replace(/[^a-z0-9ก-๙]/g, '');
+    const labelNormalized = CATEGORIES[key].label.toLowerCase().replace(/[^a-z0-9ก-๙]/g, '');
+    if (normalized === keyNormalized || normalized === labelNormalized || labelNormalized.includes(normalized) || normalized.includes(keyNormalized)) {
+      return key;
+    }
+  }
+  return DEFAULT_CATEGORY;
+}
+
+// สแกนข้อความจาก AI Magic Box แล้วดึงแท็ก [Category: ...] [Title: ...] [Content: ...]
+function parseMagicText(text) {
+  const categoryMatch = text.match(/\[Category:\s*([^\]]*)\]/i);
+  const titleMatch = text.match(/\[Title:\s*([^\]]*)\]/i);
+  const contentMatch = text.match(/\[Content:\s*([\s\S]*?)\](?:\s*$|\s*\[)/i) || text.match(/\[Content:\s*([\s\S]*)\]/i);
+
+  return {
+    category: categoryMatch ? resolveCategoryKey(categoryMatch[1].trim()) : null,
+    title: titleMatch ? titleMatch[1].trim() : null,
+    content: contentMatch ? contentMatch[1].trim() : null
+  };
+}
+
+function processMagicBox() {
+  const rawText = document.getElementById('magicInput').value;
+  if (!rawText || !rawText.trim()) { alert('กรุณาวางข้อความก่อนกดประมวลผลครับ'); return; }
+
+  const parsed = parseMagicText(rawText);
+
+  if (!parsed.title && !parsed.content && !parsed.category) {
+    alert('ไม่พบแท็ก [Category], [Title] หรือ [Content] ในข้อความที่วางเลยครับ ลองตรวจสอบรูปแบบอีกครั้ง');
+    return;
+  }
+
+  const newNote = {
+    id: Date.now().toString(),
+    title: parsed.title || 'โน้ตใหม่ (จาก AI)',
+    content: parsed.content || '',
+    category: parsed.category || DEFAULT_CATEGORY,
+    updatedAt: new Date().toLocaleDateString('th-TH')
+  };
+  notes.unshift(newNote);
+  saveNotes();
+  document.getElementById('magicInput').value = '';
+  window.location.hash = `#note-${newNote.id}`;
+  alert('สร้างโน้ตใบใหม่จากข้อมูล AI เรียบร้อยแล้วครับ! 🪄');
+}
+
 function deleteNote(id) {
   notes = notes.filter(note => note.id !== id);
   saveNotes();
@@ -326,19 +423,29 @@ function importNotes(e) {
     try {
       const importedData = JSON.parse(event.target.result);
       if (Array.isArray(importedData)) {
-        if (confirm('การดึงข้อมูลนี้จะแทนที่โน้ตปัจจุบันทั้งหมด คุณแน่ใจใช่หรือไม่?')) {
-          importedData.forEach(n => { if (!n.category || !CATEGORIES[n.category]) n.category = DEFAULT_CATEGORY; });
-          notes = importedData;
+        if (confirm(`ระบบจะนำโน้ต ${importedData.length} ใบจากไฟล์นี้ไปควบรวม (merge) เข้ากับโน้ตเดิมที่มีอยู่ ${notes.length} ใบ โดยไม่ลบของเดิม ต้องการดำเนินการต่อหรือไม่?`)) {
+          // ป้องกัน id ซ้ำกับโน้ตเดิม เผื่อไฟล์ import มาจากเครื่อง/เซสชันอื่น
+          const existingIds = new Set(notes.map(n => n.id));
+          const mergedIncoming = importedData.map(n => {
+            const note = { ...n };
+            if (!note.category || !CATEGORIES[note.category]) note.category = DEFAULT_CATEGORY;
+            if (!note.id || existingIds.has(note.id)) {
+              note.id = Date.now().toString() + '-' + Math.random().toString(36).slice(2, 7);
+            }
+            existingIds.add(note.id);
+            return note;
+          });
+          // ควบรวม (Append) โน้ตใหม่ต่อท้ายโน้ตเดิม โดยไม่แตะต้องหรือลบของเดิม
+          notes = notes.concat(mergedIncoming);
           saveNotes();
-          if (notes.length > 0) {
-            window.location.hash = `#note-${notes[0].id}`;
-          }
-          alert('ดึงข้อมูลกลับคืนสำเร็จแล้วครับ!');
+          renderListOnly();
+          alert(`ควบรวมข้อมูลสำเร็จแล้วครับ! เพิ่มโน้ตใหม่ ${mergedIncoming.length} ใบ (ของเดิมยังอยู่ครบ)`);
         }
       } else { alert('รูปแบบไฟล์ไม่ถูกต้อง'); }
     } catch (err) { alert('เกิดข้อผิดพลาดในการอ่านไฟล์'); }
   };
   reader.readAsText(file);
+  fileInput.value = '';
 }
 
 function renderListOnly() {
@@ -410,6 +517,7 @@ categoryFilter.addEventListener('change', (e) => { activeFilter = e.target.value
 exportBtn.addEventListener('click', exportNotes);
 importBtn.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', importNotes);
+document.getElementById('magicProcessBtn').addEventListener('click', processMagicBox);
 
 if (sessionStorage.getItem('isLoggedIn') === 'true') {
   render();
