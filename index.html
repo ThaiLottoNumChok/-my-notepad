@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>สมุดโน้ตส่วนตัว Secure Pro</title>
+<title>สมุดโน้ตส่วนตัว Secure Pro + AI Launcher</title>
 <style>
 * {
   box-sizing: border-box;
@@ -17,6 +17,7 @@ body {
   height: 100vh;
   overflow: hidden;
 }
+
 /* หน้าจอหน้าต่างล็อกอิน */
 .login-overlay {
   position: fixed;
@@ -68,7 +69,8 @@ body {
 
 /* แถบซ้าย: รายการโน้ต */
 .sidebar {
-  width: 320px;
+  width: 300px;
+  min-width: 260px;
   background-color: #ffffff;
   border-right: 1px solid #e0e0e0;
   display: flex;
@@ -76,7 +78,7 @@ body {
   position: relative;
 }
 .sidebar-header { padding: 20px; border-bottom: 1px solid #f0f0f0; }
-.sidebar-header h1 { font-size: 22px; color: #333; margin-bottom: 12px; }
+.sidebar-header h1 { font-size: 20px; color: #333; margin-bottom: 12px; }
 .search-box {
   width: 100%;
   padding: 10px 15px;
@@ -88,22 +90,6 @@ body {
   margin-bottom: 10px;
 }
 .search-box:focus { border-color: #ffa500; background-color: #fff; }
-
-/* Dropdown ฟิลเตอร์หมวดหมู่ */
-.category-filter {
-  width: 100%;
-  padding: 10px 15px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 14px;
-  outline: none;
-  background-color: #f5f5f5;
-  margin-bottom: 10px;
-  cursor: pointer;
-  color: #333;
-}
-.category-filter:focus { border-color: #ffa500; background-color: #fff; }
-
 .backup-zone { display: flex; gap: 8px; }
 .btn-backup {
   flex: 1; padding: 8px; font-size: 12px; border: 1px solid #ddd;
@@ -115,87 +101,116 @@ body {
 .note-item { padding: 15px 20px; border-bottom: 1px solid #f9f9f9; cursor: pointer; transition: background 0.2s; }
 .note-item:hover { background-color: #f5f5f5; }
 .note-item.active { background-color: #fff5e6; border-left: 4px solid #ffa500; }
-.note-item-title { font-weight: bold; font-size: 16px; color: #333; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.note-item-meta { font-size: 12px; color: #999; margin-bottom: 5px; display: flex; align-items: center; gap: 6px; }
-.note-item-category-badge {
-  display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 10px;
-  background-color: #fff0d9; color: #b46b00; font-weight: bold; white-space: nowrap;
-}
-.note-item-preview { font-size: 13px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note-item-title { font-weight: bold; font-size: 15px; color: #333; margin-bottom: 5px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.note-item-meta { font-size: 11px; color: #999; margin-bottom: 5px; }
+.note-item-preview { font-size: 12px; color: #666; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
-/* ปุ่มบวกสีส้ม */
 .btn-add-note {
-  position: absolute; bottom: 20px; right: 20px; width: 55px; height: 55px;
+  position: absolute; bottom: 20px; right: 20px; width: 50px; height: 50px;
   background-color: #ffa500; color: white; border: none; border-radius: 50%;
-  font-size: 28px; cursor: pointer; box-shadow: 0 4px 10px rgba(255, 165, 0, 0.4);
+  font-size: 26px; cursor: pointer; box-shadow: 0 4px 10px rgba(255, 165, 0, 0.4);
   display: flex; align-items: center; justify-content: center; transition: transform 0.2s, background 0.2s; z-index: 10;
 }
 .btn-add-note:hover { background-color: #e69500; transform: scale(1.05); }
 
-/* กล่อง AI Magic Box */
-.magic-box {
-  padding: 15px 20px;
-  border-top: 1px solid #f0f0f0;
-  border-bottom: 1px solid #f0f0f0;
-  background-color: #fffdf7;
+/* แถบกลาง: พื้นที่เขียนโน้ต */
+.main-content { flex: 1.3; display: flex; flex-direction: column; background-color: #ffffff; padding: 25px; border-right: 1px solid #e0e0e0; min-width: 300px; }
+.editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; }
+.note-title-input { width: 70%; font-size: 22px; font-weight: bold; border: none; outline: none; color: #333; }
+.btn-delete { background: none; border: none; color: #ff4d4d; font-size: 13px; cursor: pointer; font-weight: bold; }
+.btn-delete:hover { text-decoration: underline; }
+.note-textarea { flex: 1; width: 100%; border: none; outline: none; font-size: 15px; line-height: 1.6; color: #444; resize: none; }
+.no-note-placeholder { flex: 1; display: flex; justify-content: center; align-items: center; color: #aaa; font-size: 16px; flex-direction: column; gap: 10px; text-align: center; padding: 20px;}
+#fileInput { display: none; }
+
+/* แถบขวา: AI Launcher */
+.ai-panel {
+  width: 300px;
+  min-width: 240px;
+  background-color: #fafafa;
+  display: flex;
+  flex-direction: column;
+  padding: 20px;
+  gap: 16px;
+  overflow-y: auto;
 }
-.magic-box-label { font-size: 13px; font-weight: bold; color: #b46b00; margin-bottom: 8px; display: flex; align-items: center; gap: 6px; }
-.magic-box-textarea {
+.ai-panel h2 { font-size: 17px; color: #333; }
+.ai-panel .hint { font-size: 12px; color: #999; line-height: 1.5; }
+
+.prompt-box {
+  background: #fff;
+  border: 1px solid #e5e5e5;
+  border-radius: 10px;
+  padding: 14px;
+}
+.prompt-box label { font-size: 12px; font-weight: bold; color: #666; display: block; margin-bottom: 8px; }
+.prompt-textarea {
   width: 100%;
   min-height: 90px;
-  padding: 10px;
-  border: 1px solid #ffd9a0;
+  border: 1px solid #ddd;
   border-radius: 8px;
-  font-size: 13px;
-  outline: none;
+  padding: 10px;
+  font-size: 14px;
   resize: vertical;
-  background-color: #fff;
-  margin-bottom: 8px;
-  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  outline: none;
+  margin-bottom: 10px;
 }
-.magic-box-textarea:focus { border-color: #ffa500; }
-.magic-box-hint { font-size: 11px; color: #aaa; margin-bottom: 8px; line-height: 1.4; }
-.btn-magic {
+.prompt-textarea:focus { border-color: #ffa500; }
+.btn-copy {
   width: 100%;
   padding: 10px;
   background-color: #ffa500;
   color: white;
   border: none;
   border-radius: 8px;
-  font-size: 13px;
+  font-size: 14px;
   font-weight: bold;
   cursor: pointer;
+  transition: background 0.2s;
 }
-.btn-magic:hover { background-color: #e69500; }
+.btn-copy:hover { background-color: #e69500; }
+.btn-copy.copied { background-color: #4caf50; }
+.copy-note { font-size: 11px; color: #999; margin-top: 8px; text-align: center; }
 
-/* แถบขวา: พื้นที่เขียนโน้ต */
-.main-content { flex: 1; display: flex; flex-direction: column; background-color: #ffffff; padding: 30px; }
-.editor-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px; }
-.editor-header-left { display: flex; align-items: center; gap: 12px; flex: 1; min-width: 0; }
-.note-title-input { flex: 1; min-width: 0; font-size: 24px; font-weight: bold; border: none; outline: none; color: #333; }
-.note-category-select {
-  padding: 8px 12px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
-  font-size: 13px;
+.ai-links { display: flex; flex-direction: column; gap: 10px; }
+.ai-link-btn {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #e5e5e5;
+  background: #fff;
+  color: #333;
+  text-decoration: none;
+  font-size: 14px;
   font-weight: bold;
-  color: #555;
-  background-color: #f5f5f5;
-  outline: none;
-  cursor: pointer;
-  flex-shrink: 0;
+  transition: background 0.2s, border-color 0.2s;
 }
-.note-category-select:focus { border-color: #ffa500; background-color: #fff; }
-.btn-delete { background: none; border: none; color: #ff4d4d; font-size: 14px; cursor: pointer; font-weight: bold; flex-shrink: 0; }
-.btn-delete:hover { text-decoration: underline; }
-.note-textarea { flex: 1; width: 100%; border: none; outline: none; font-size: 16px; line-height: 1.6; color: #444; resize: none; margin-top: 10px; }
-.no-note-placeholder { flex: 1; display: flex; justify-content: center; align-items: center; color: #aaa; font-size: 18px; flex-direction: column; gap: 10px; }
-#fileInput { display: none; }
+.ai-link-btn:hover { background: #fff5e6; border-color: #ffa500; }
+.ai-link-icon {
+  width: 30px; height: 30px; border-radius: 8px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 15px; color: #fff; flex-shrink: 0;
+}
+.icon-chatgpt { background: #10a37f; }
+.icon-gemini { background: #4285f4; }
+.icon-claude { background: #cc785c; }
+
+.disclaimer {
+  font-size: 11px;
+  color: #b26a00;
+  background: #fff8e6;
+  border: 1px solid #ffe4a3;
+  border-radius: 8px;
+  padding: 10px;
+  line-height: 1.5;
+}
 </style>
 </head>
 <body>
 
-<!-- ด่านล็อกรหัสผ่าน หน้าเว็บจะโดนบังไว้จนกว่ารหัสจะถูก -->
+<!-- ด่านล็อกรหัสผ่าน -->
 <div id="loginOverlay" class="login-overlay">
   <div class="login-box">
     <h2>🔒 กรุณากรอกรหัสผ่าน</h2>
@@ -205,61 +220,61 @@ body {
   </div>
 </div>
 
-<!-- แถบซ้าย -->
+<!-- ส่วนที่ 1: สมุดโน้ต -->
 <div class="sidebar">
   <div class="sidebar-header">
     <h1>โน้ต</h1>
     <input type="text" id="search" class="search-box" placeholder="ค้นหาโน้ต...">
-    <select id="categoryFilter" class="category-filter">
-      <option value="all">📁 ทั้งหมด</option>
-      <option value="wwa-universe">🎬 WWA-Universe</option>
-      <option value="dev-source">💻 Dev-Source</option>
-      <option value="tasks-ideas">🎯 Tasks-Ideas</option>
-    </select>
     <div class="backup-zone">
       <button class="btn-backup" id="exportBtn">📥 สำรองข้อมูล</button>
       <button class="btn-backup" id="importBtn">📤 ดึงข้อมูลกลับ</button>
       <input type="file" id="fileInput" accept=".json">
     </div>
   </div>
-  <div class="magic-box">
-    <div class="magic-box-label">✨ AI Magic Box</div>
-    <textarea id="magicInput" class="magic-box-textarea" placeholder="วางข้อความจาก AI ที่นี่ เช่น
-[Category: Dev-Source]
-[Title: หัวข้อโน้ต]
-[Content: เนื้อหาบันทึก]"></textarea>
-    <div class="magic-box-hint">รองรับแท็ก [Category: ...], [Title: ...], [Content: ...]</div>
-    <button id="magicProcessBtn" class="btn-magic">🪄 ประมวลผลข้อมูล AI</button>
-  </div>
   <div id="noteList" class="note-list"></div>
   <button id="addNoteBtn" class="btn-add-note">+</button>
 </div>
 
-<!-- แถบขวา -->
+<!-- ส่วนที่ 2: พื้นที่เขียน -->
 <div id="mainContent" class="main-content"></div>
 
+<!-- ส่วนที่ 3: AI Launcher -->
+<div class="ai-panel">
+  <h2>🚀 AI Launcher</h2>
+  <p class="hint">พิมพ์คำถามที่นี่ กด "คัดลอก" แล้วไปวาง (Ctrl+V) ในแท็บ AI ที่เปิดไว้</p>
+
+  <div class="prompt-box">
+    <label>กล่องข้อความกลาง</label>
+    <textarea id="promptText" class="prompt-textarea" placeholder="พิมพ์คำถามของคุณตรงนี้..."></textarea>
+    <button id="copyBtn" class="btn-copy">📋 คัดลอกไปคลิปบอร์ด</button>
+    <div class="copy-note" id="copyNote">กด Enter ในกล่องข้อความก็คัดลอกได้เช่นกัน</div>
+  </div>
+
+  <div class="ai-links">
+    <a class="ai-link-btn" href="https://chatgpt.com" target="_blank" rel="noopener">
+      <span class="ai-link-icon icon-chatgpt">C</span> เปิด ChatGPT
+    </a>
+    <a class="ai-link-btn" href="https://gemini.google.com" target="_blank" rel="noopener">
+      <span class="ai-link-icon icon-gemini">G</span> เปิด Gemini
+    </a>
+    <a class="ai-link-btn" href="https://claude.ai" target="_blank" rel="noopener">
+      <span class="ai-link-icon icon-claude">A</span> เปิด Claude
+    </a>
+  </div>
+
+  <div class="disclaimer">
+    หมายเหตุ: แผงนี้เปิดแท็บใหม่ไปยังแต่ละเว็บ AI โดยตรง (ไม่ได้ฝังหน้าเว็บของ AI ไว้ในหน้านี้) เนื่องจากเว็บ AI เหล่านี้ป้องกันการถูกฝัง iframe ไว้เพื่อความปลอดภัยของบัญชีผู้ใช้
+  </div>
+</div>
+
 <script>
-// 🔑 เปลี่ยนรหัสผ่านเป็นค่าที่คุณต้องการเรียบร้อยแล้ว
+// 🔑 รหัสผ่านสำหรับเข้าใช้งาน
 const PASSWORD_PROTECT = "44104545";
 
-// รายการหมวดหมู่หลัก
-const CATEGORIES = {
-  "wwa-universe": { label: "🎬 WWA-Universe" },
-  "dev-source":   { label: "💻 Dev-Source" },
-  "tasks-ideas":  { label: "🎯 Tasks-Ideas" }
-};
-const DEFAULT_CATEGORY = "tasks-ideas";
-
-function categoryLabel(catKey) {
-  return CATEGORIES[catKey] ? CATEGORIES[catKey].label : CATEGORIES[DEFAULT_CATEGORY].label;
-}
-
-// เช็คว่าเคยล็อกอินผ่านไปหรือยังในเซสชันนี้
 if (sessionStorage.getItem('isLoggedIn') === 'true') {
   document.getElementById('loginOverlay').style.display = 'none';
 }
 
-// ฟังก์ชันตรวจสอบรหัสผ่าน
 document.getElementById('loginBtn').addEventListener('click', checkPassword);
 document.getElementById('pinInput').addEventListener('keypress', (e) => {
   if (e.key === 'Enter') checkPassword();
@@ -271,26 +286,21 @@ function checkPassword() {
   if (input === PASSWORD_PROTECT) {
     sessionStorage.setItem('isLoggedIn', 'true');
     document.getElementById('loginOverlay').style.display = 'none';
-    render(); // วาดหน้าจอหลัก
+    render();
   } else {
     errorMsg.style.display = 'block';
     document.getElementById('pinInput').value = '';
   }
 }
 
-// --- ส่วนของระบบโน้ต ---
+// --- ระบบโน้ต ---
 let notes = JSON.parse(localStorage.getItem('my_advanced_notes')) || [];
-// migration: เติม category ให้โน้ตเก่าที่ยังไม่มีฟิลด์นี้
-notes.forEach(n => { if (!n.category || !CATEGORIES[n.category]) n.category = DEFAULT_CATEGORY; });
-
 let activeNoteId = null;
-let activeFilter = 'all';
 
 const noteList = document.getElementById('noteList');
 const mainContent = document.getElementById('mainContent');
 const addNoteBtn = document.getElementById('addNoteBtn');
 const searchInput = document.getElementById('search');
-const categoryFilter = document.getElementById('categoryFilter');
 const exportBtn = document.getElementById('exportBtn');
 const importBtn = document.getElementById('importBtn');
 const fileInput = document.getElementById('fileInput');
@@ -304,13 +314,10 @@ function getNoteIdFromHash() {
 }
 
 function createNewNote() {
-  // สร้างโน้ตใหม่ตามหมวดหมู่ที่กำลังฟิลเตอร์อยู่ (ถ้าฟิลเตอร์ 'ทั้งหมด' ให้ใช้ค่าเริ่มต้น)
-  const newCategory = (activeFilter !== 'all' && CATEGORIES[activeFilter]) ? activeFilter : DEFAULT_CATEGORY;
   const newNote = {
     id: Date.now().toString(),
     title: 'โน้ตใหม่',
     content: '',
-    category: newCategory,
     updatedAt: new Date().toLocaleDateString('th-TH')
   };
   notes.unshift(newNote);
@@ -320,58 +327,6 @@ function createNewNote() {
 
 function saveNotes() {
   localStorage.setItem('my_advanced_notes', JSON.stringify(notes));
-}
-
-// แปลงชื่อหมวดหมู่แบบข้อความอิสระ (เช่น "Dev-Source" หรือ "💻 Dev-Source") ให้เป็น key ที่ระบบรู้จัก
-function resolveCategoryKey(rawName) {
-  if (!rawName) return DEFAULT_CATEGORY;
-  const normalized = rawName.toLowerCase().replace(/[^a-z0-9ก-๙]/g, '');
-  for (const key in CATEGORIES) {
-    const keyNormalized = key.toLowerCase().replace(/[^a-z0-9ก-๙]/g, '');
-    const labelNormalized = CATEGORIES[key].label.toLowerCase().replace(/[^a-z0-9ก-๙]/g, '');
-    if (normalized === keyNormalized || normalized === labelNormalized || labelNormalized.includes(normalized) || normalized.includes(keyNormalized)) {
-      return key;
-    }
-  }
-  return DEFAULT_CATEGORY;
-}
-
-// สแกนข้อความจาก AI Magic Box แล้วดึงแท็ก [Category: ...] [Title: ...] [Content: ...]
-function parseMagicText(text) {
-  const categoryMatch = text.match(/\[Category:\s*([^\]]*)\]/i);
-  const titleMatch = text.match(/\[Title:\s*([^\]]*)\]/i);
-  const contentMatch = text.match(/\[Content:\s*([\s\S]*?)\](?:\s*$|\s*\[)/i) || text.match(/\[Content:\s*([\s\S]*)\]/i);
-
-  return {
-    category: categoryMatch ? resolveCategoryKey(categoryMatch[1].trim()) : null,
-    title: titleMatch ? titleMatch[1].trim() : null,
-    content: contentMatch ? contentMatch[1].trim() : null
-  };
-}
-
-function processMagicBox() {
-  const rawText = document.getElementById('magicInput').value;
-  if (!rawText || !rawText.trim()) { alert('กรุณาวางข้อความก่อนกดประมวลผลครับ'); return; }
-
-  const parsed = parseMagicText(rawText);
-
-  if (!parsed.title && !parsed.content && !parsed.category) {
-    alert('ไม่พบแท็ก [Category], [Title] หรือ [Content] ในข้อความที่วางเลยครับ ลองตรวจสอบรูปแบบอีกครั้ง');
-    return;
-  }
-
-  const newNote = {
-    id: Date.now().toString(),
-    title: parsed.title || 'โน้ตใหม่ (จาก AI)',
-    content: parsed.content || '',
-    category: parsed.category || DEFAULT_CATEGORY,
-    updatedAt: new Date().toLocaleDateString('th-TH')
-  };
-  notes.unshift(newNote);
-  saveNotes();
-  document.getElementById('magicInput').value = '';
-  window.location.hash = `#note-${newNote.id}`;
-  alert('สร้างโน้ตใบใหม่จากข้อมูล AI เรียบร้อยแล้วครับ! 🪄');
 }
 
 function deleteNote(id) {
@@ -396,20 +351,12 @@ function updateNote(id, field, value) {
   }
 }
 
-function getFilteredNotesForExport() {
-  // ใช้ฟิลเตอร์หมวดหมู่ปัจจุบันในการกำหนดว่าจะสำรองข้อมูลโน้ตใบไหนบ้าง
-  if (activeFilter === 'all') return notes;
-  return notes.filter(note => note.category === activeFilter);
-}
-
 function exportNotes() {
-  const notesToExport = getFilteredNotesForExport();
-  if (notesToExport.length === 0) { alert('ไม่มีข้อมูลโน้ตในหมวดหมู่นี้ให้สำรองครับ'); return; }
-  const fileLabel = activeFilter === 'all' ? 'all' : activeFilter;
-  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(notesToExport, null, 2));
+  if (notes.length === 0) { alert('ไม่มีข้อมูลโน้ตให้สำรองครับ'); return; }
+  const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(notes, null, 2));
   const downloadAnchor = document.createElement('a');
   downloadAnchor.setAttribute("href", dataStr);
-  downloadAnchor.setAttribute("download", `my_notes_backup_${fileLabel}.json`);
+  downloadAnchor.setAttribute("download", "my_notes_backup.json");
   document.body.appendChild(downloadAnchor);
   downloadAnchor.click();
   downloadAnchor.remove();
@@ -423,105 +370,113 @@ function importNotes(e) {
     try {
       const importedData = JSON.parse(event.target.result);
       if (Array.isArray(importedData)) {
-        if (confirm(`ระบบจะนำโน้ต ${importedData.length} ใบจากไฟล์นี้ไปควบรวม (merge) เข้ากับโน้ตเดิมที่มีอยู่ ${notes.length} ใบ โดยไม่ลบของเดิม ต้องการดำเนินการต่อหรือไม่?`)) {
-          // ป้องกัน id ซ้ำกับโน้ตเดิม เผื่อไฟล์ import มาจากเครื่อง/เซสชันอื่น
-          const existingIds = new Set(notes.map(n => n.id));
-          const mergedIncoming = importedData.map(n => {
-            const note = { ...n };
-            if (!note.category || !CATEGORIES[note.category]) note.category = DEFAULT_CATEGORY;
-            if (!note.id || existingIds.has(note.id)) {
-              note.id = Date.now().toString() + '-' + Math.random().toString(36).slice(2, 7);
-            }
-            existingIds.add(note.id);
-            return note;
-          });
-          // ควบรวม (Append) โน้ตใหม่ต่อท้ายโน้ตเดิม โดยไม่แตะต้องหรือลบของเดิม
-          notes = notes.concat(mergedIncoming);
+        if (confirm('การดึงข้อมูลนี้จะแทนที่โน้ตปัจจุบันทั้งหมด คุณแน่ใจใช่หรือไม่?')) {
+          notes = importedData;
           saveNotes();
-          renderListOnly();
-          alert(`ควบรวมข้อมูลสำเร็จแล้วครับ! เพิ่มโน้ตใหม่ ${mergedIncoming.length} ใบ (ของเดิมยังอยู่ครบ)`);
+          if (notes.length > 0) {
+            window.location.hash = `#note-${notes[0].id}`;
+          }
+          alert('ดึงข้อมูลกลับคืนสำเร็จแล้วครับ!');
         }
       } else { alert('รูปแบบไฟล์ไม่ถูกต้อง'); }
     } catch (err) { alert('เกิดข้อผิดพลาดในการอ่านไฟล์'); }
   };
   reader.readAsText(file);
-  fileInput.value = '';
 }
 
 function renderListOnly() {
   if (sessionStorage.getItem('isLoggedIn') !== 'true') return;
   const keyword = searchInput.value.toLowerCase();
   noteList.innerHTML = '';
-
-  const filteredNotes = notes.filter(note => {
-    const matchesKeyword = note.title.toLowerCase().includes(keyword) ||
-                            note.content.toLowerCase().includes(keyword);
-    const matchesCategory = activeFilter === 'all' || note.category === activeFilter;
-    return matchesKeyword && matchesCategory;
-  });
-
+  const filteredNotes = notes.filter(note =>
+    note.title.toLowerCase().includes(keyword) ||
+    note.content.toLowerCase().includes(keyword)
+  );
   filteredNotes.forEach(note => {
     const div = document.createElement('div');
     div.className = `note-item ${note.id === activeNoteId ? 'active' : ''}`;
     div.addEventListener('click', () => { window.location.hash = `#note-${note.id}`; });
-
     const previewText = note.content ? note.content : 'ไม่มีข้อความเพิ่มเติม...';
-    div.innerHTML = `<div class="note-item-title">${note.title || 'ไม่มีชื่อ'}</div>
-      <div class="note-item-meta"><span class="note-item-category-badge">${categoryLabel(note.category)}</span><span>${note.updatedAt}</span></div>
-      <div class="note-item-preview">${previewText}</div>`;
+    div.innerHTML = `<div class="note-item-title">${escapeHtml(note.title || 'ไม่มีชื่อ')}</div>
+      <div class="note-item-meta">${note.updatedAt}</div>
+      <div class="note-item-preview">${escapeHtml(previewText)}</div>`;
     noteList.appendChild(div);
   });
+}
+
+function escapeHtml(str) {
+  const div = document.createElement('div');
+  div.textContent = str;
+  return div.innerHTML;
 }
 
 function render() {
   if (sessionStorage.getItem('isLoggedIn') !== 'true') return;
   activeNoteId = getNoteIdFromHash();
-
   if (!activeNoteId && notes.length > 0) {
     window.location.hash = `#note-${notes[0].id}`;
     return;
   }
-
   renderListOnly();
-
   const currentNote = notes.find(n => n.id === activeNoteId);
   if (currentNote) {
-    const categoryOptionsHtml = Object.keys(CATEGORIES).map(key =>
-      `<option value="${key}" ${currentNote.category === key ? 'selected' : ''}>${CATEGORIES[key].label}</option>`
-    ).join('');
-
     mainContent.innerHTML = `<div class="editor-header">
-        <div class="editor-header-left">
-          <input type="text" class="note-title-input" id="noteTitle" value="${currentNote.title}" placeholder="ชื่อหัวข้อ">
-          <select class="note-category-select" id="noteCategory">${categoryOptionsHtml}</select>
-        </div>
-        <button class="btn-delete" id="deleteBtn">ลบโน้ต</button>
-      </div>
-      <textarea class="note-textarea" id="noteContent" placeholder="เริ่มพิมพ์บันทึกของคุณที่นี่...">${currentNote.content}</textarea>`;
-
+      <input type="text" class="note-title-input" id="noteTitle" value="${escapeHtml(currentNote.title)}" placeholder="ชื่อหัวข้อ">
+      <button class="btn-delete" id="deleteBtn">ลบโน้ต</button>
+    </div>
+    <textarea class="note-textarea" id="noteContent" placeholder="เริ่มพิมพ์บันทึกของคุณที่นี่...">${escapeHtml(currentNote.content)}</textarea>`;
     document.getElementById('noteTitle').addEventListener('input', (e) => { updateNote(currentNote.id, 'title', e.target.value); });
     document.getElementById('noteContent').addEventListener('input', (e) => { updateNote(currentNote.id, 'content', e.target.value); });
-    document.getElementById('noteCategory').addEventListener('change', (e) => { updateNote(currentNote.id, 'category', e.target.value); });
     document.getElementById('deleteBtn').addEventListener('click', () => {
       if (confirm('คุณต้องการลบโน้ตนี้ใช่หรือไม่?')) { deleteNote(currentNote.id); }
     });
   } else {
-    mainContent.innerHTML = `<div class="no-note-placeholder"> <span>📝 ยินดีต้อนรับสู่สมุดโน้ต</span> <span style="font-size:14px; color:#ccc;">กดปุ่มสีส้ม + เพื่อสร้างโน้ตใบแรกของคุณ</span> </div>`;
+    mainContent.innerHTML = `<div class="no-note-placeholder"> <span>📝 ยินดีต้อนรับสู่สมุดโน้ต</span> <span style="font-size:13px; color:#ccc;">กดปุ่มสีส้ม + เพื่อสร้างโน้ตใบแรกของคุณ</span> </div>`;
   }
 }
 
 window.addEventListener('hashchange', render);
 addNoteBtn.addEventListener('click', createNewNote);
 searchInput.addEventListener('input', renderListOnly);
-categoryFilter.addEventListener('change', (e) => { activeFilter = e.target.value; renderListOnly(); });
 exportBtn.addEventListener('click', exportNotes);
 importBtn.addEventListener('click', () => fileInput.click());
 fileInput.addEventListener('change', importNotes);
-document.getElementById('magicProcessBtn').addEventListener('click', processMagicBox);
 
 if (sessionStorage.getItem('isLoggedIn') === 'true') {
   render();
 }
+
+// --- AI Launcher: กล่อง prompt + คัดลอกคลิปบอร์ด ---
+const promptText = document.getElementById('promptText');
+const copyBtn = document.getElementById('copyBtn');
+const copyNote = document.getElementById('copyNote');
+
+function copyPrompt() {
+  const text = promptText.value;
+  if (!text.trim()) {
+    copyNote.textContent = 'พิมพ์ข้อความก่อนนะครับ';
+    return;
+  }
+  navigator.clipboard.writeText(text).then(() => {
+    copyBtn.textContent = '✅ คัดลอกแล้ว!';
+    copyBtn.classList.add('copied');
+    copyNote.textContent = 'ไปวาง (Ctrl+V) ในแท็บ AI ที่เปิดไว้ได้เลย';
+    setTimeout(() => {
+      copyBtn.textContent = '📋 คัดลอกไปคลิปบอร์ด';
+      copyBtn.classList.remove('copied');
+    }, 1800);
+  }).catch(() => {
+    copyNote.textContent = 'คัดลอกอัตโนมัติไม่ได้ ลองกด Ctrl+C เองครับ';
+  });
+}
+
+copyBtn.addEventListener('click', copyPrompt);
+promptText.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
+    copyPrompt();
+  }
+});
 </script>
 </body>
 </html>
